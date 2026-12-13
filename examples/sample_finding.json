@@ -1,0 +1,25 @@
+{
+  "finding_id": "DEMO-FINDING-001",
+  "source": "trivy",
+  "finding_type": "container",
+  "title": "Example vulnerable dependency in payments API image",
+  "description": "Synthetic example for local POC testing. Replace with a real scanner export before drawing conclusions.",
+  "cve_id": "CVE-2024-0000",
+  "package": "example-library",
+  "installed_version": "1.2.0",
+  "fixed_version": "1.2.3",
+  "resource_id": "container://payments-api:latest",
+  "application": "payments-api",
+  "scanner_severity": "high",
+  "cvss": 8.1,
+  "internet_exposed": true,
+  "asset_criticality": "critical",
+  "data_classification": "confidential",
+  "evidence": ["Synthetic scanner record; not a real vulnerability", "Development environment"],
+  "business_context": {
+    "service_owner": "payments-platform",
+    "dependent_services": ["payment gateway", "order service"],
+    "business_function": "Payment processing",
+    "data_flows": ["Payment metadata"]
+  }
+}
