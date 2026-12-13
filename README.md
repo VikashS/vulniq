@@ -4,7 +4,7 @@ Local-only vulnerability analysis POC. It analyses scanner JSON using three spec
 a deterministic risk engine and a human approval interrupt. It never runs scanners or applies fixes.
 
 ## Requirements
-Python 3.11+, Ollama, and a model that fits your hardware. 16 GB RAM is a practical starting point
+Python 3.14+, Ollama, and a model that fits your hardware. 16 GB RAM is a practical starting point
 for many 7B quantized models; try a 3B model on smaller machines.
 
 ## 1. Start Ollama and pull model
