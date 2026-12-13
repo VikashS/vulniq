@@ -1,6 +1,5 @@
 from typing import Literal
-
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class Finding(BaseModel):
@@ -10,23 +9,18 @@ class Finding(BaseModel):
     finding_type: Literal["sast", "dast", "sca", "container", "cloud_config", "other"]
     title: str
     description: str = ""
-    cve_id: str | None = None
+    vulnerability_id: str | None = None
+    cve_id: str | None = None  # retained for compatibility with the original POC
     package: str | None = None
     installed_version: str | None = None
     fixed_version: str | None = None
     resource_id: str
     application: str
-    scanner_severity: Literal["critical", "high", "medium", "low", "unknown"] = (
-        "unknown"
-    )
+    scanner_severity: Literal["critical", "high", "medium", "low", "unknown"] = "unknown"
     cvss: float | None = Field(default=None, ge=0, le=10)
     internet_exposed: bool = False
-    asset_criticality: Literal["critical", "high", "medium", "low", "unknown"] = (
-        "unknown"
-    )
-    data_classification: Literal[
-        "public", "internal", "confidential", "restricted", "unknown"
-    ] = "unknown"
+    asset_criticality: Literal["critical", "high", "medium", "low", "unknown"] = "unknown"
+    data_classification: Literal["public", "internal", "confidential", "restricted", "unknown"] = "unknown"
     evidence: list[str] = Field(default_factory=list)
     business_context: dict = Field(default_factory=dict)
 

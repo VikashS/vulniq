@@ -1,5 +1,5 @@
+from vulniq.schemas import Investigation, Impact, Remediation
 from vulniq import prompts
-from vulniq.schemas import Impact, Investigation, Remediation
 
 
 class InvestigationAgent:
@@ -8,9 +8,7 @@ class InvestigationAgent:
 
     def run(self, finding, evidence):
         return self.llm.generate_structured(
-            prompts.INVESTIGATION,
-            {"finding": finding, "external_evidence": evidence},
-            Investigation,
+            prompts.INVESTIGATION, {"finding": finding, "external_evidence": evidence}, Investigation
         ).model_dump()
 
 
@@ -34,7 +32,7 @@ class RemediationAgent:
     def __init__(self, llm):
         self.llm = llm
 
-    def run(self, finding, investigation, impact, risk):
+    def run(self, finding, investigation, impact, risk, prior_solutions=None):
         return self.llm.generate_structured(
             prompts.REMEDIATION,
             {
@@ -42,6 +40,7 @@ class RemediationAgent:
                 "investigation": investigation,
                 "impact": impact,
                 "risk": risk,
+                "previously_validated_solutions": prior_solutions or [],
             },
             Remediation,
         ).model_dump()

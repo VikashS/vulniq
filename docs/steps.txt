@@ -1,0 +1,2 @@
+python3 -m vulniq --scan-image python:3.5-alpine --limit 1
+python -m vulniq --input /Users/vikashsingh/MySpace/Oct_2026/vulniq/examples/sample_finding.json

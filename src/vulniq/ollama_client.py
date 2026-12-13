@@ -26,9 +26,7 @@ class OllamaClient:
         except httpx.HTTPError:
             return False
 
-    def generate_structured(
-        self, system_prompt: str, user_payload: dict, schema: type[BaseModel]
-    ):
+    def generate_structured(self, system_prompt: str, user_payload: dict, schema: type[BaseModel]):
         body = {
             "model": self.model,
             "stream": False,
@@ -48,9 +46,7 @@ class OllamaClient:
             content = r.json()["message"]["content"]
             return schema.model_validate(json.loads(content))
         except httpx.HTTPStatusError as exc:
-            raise OllamaError(
-                f"Ollama HTTP {exc.response.status_code}: {exc.response.text[:800]}"
-            ) from exc
+            raise OllamaError(f"Ollama HTTP {exc.response.status_code}: {exc.response.text[:800]}") from exc
         except (httpx.HTTPError, KeyError, ValueError) as exc:
             raise OllamaError(
                 f"Invalid Ollama response ({type(exc).__name__}); check model and Ollama service"

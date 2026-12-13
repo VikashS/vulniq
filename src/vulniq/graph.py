@@ -1,10 +1,8 @@
 from typing import TypedDict
-
-from langgraph.checkpoint.memory import MemorySaver
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt
-
-from vulniq.agents import ImpactAgent, InvestigationAgent, RemediationAgent
+from langgraph.checkpoint.memory import MemorySaver
+from vulniq.agents import InvestigationAgent, ImpactAgent, RemediationAgent
 from vulniq.risk import calculate_risk
 
 
@@ -17,14 +15,11 @@ class WorkflowState(TypedDict, total=False):
     remediation: dict
     human_decision: dict
     status: str
+    prior_solutions: list
 
 
-def build_graph(llm):
-    investigator, impact_agent, remediation_agent = (
-        InvestigationAgent(llm),
-        ImpactAgent(llm),
-        RemediationAgent(llm),
-    )
+def build_graph(llm, solution_memory=None):
+    investigator, impact_agent, remediation_agent = InvestigationAgent(llm), ImpactAgent(llm), RemediationAgent(llm)
 
     def investigate(s):
         return {"investigation": investigator.run(s["finding"], s.get("evidence", {}))}
@@ -33,17 +28,13 @@ def build_graph(llm):
         return {"impact": impact_agent.run(s["finding"], s["investigation"])}
 
     def risk(s):
-        return {
-            "risk": calculate_risk(
-                s["finding"], s["investigation"], s.get("evidence", {})
-            )
-        }
+        return {"risk": calculate_risk(s["finding"], s["investigation"], s.get("evidence", {}))}
 
     def remediate(s):
+        prior = solution_memory.find_solutions(s["finding"]) if solution_memory else []
         return {
-            "remediation": remediation_agent.run(
-                s["finding"], s["investigation"], s["impact"], s["risk"]
-            )
+            "prior_solutions": prior,
+            "remediation": remediation_agent.run(s["finding"], s["investigation"], s["impact"], s["risk"], prior),
         }
 
     def human_review(s):
@@ -67,11 +58,7 @@ def build_graph(llm):
         return {"status": s.get("human_decision", {}).get("decision", "rejected")}
 
     def route(s):
-        return (
-            "finish"
-            if s.get("human_decision", {}).get("decision") == "approve"
-            else "stop"
-        )
+        return "finish" if s.get("human_decision", {}).get("decision") == "approve" else "stop"
 
     b = StateGraph(WorkflowState)
     for name, fn in [
