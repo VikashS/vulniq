@@ -1,6 +1,6 @@
 [project]
 name = "vulniq"
-version = "0.1.2"
+version = "0.1.3"
 description = "vulniq is a framework for building and deploying AI agents that can perform vulnerabilities with various agent. Itprovides a structured approach to identify the all vulnerabilities and help to identify clear risk and ended with provided solution to overcome them automatically based on user decision."
 authors = [
     {name = "Vikash Singh", email = "vikash.singh@linuxmail.org"}
